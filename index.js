@@ -122,14 +122,23 @@ function sample() {
 }
 
 
+app.use(bodyParser.json({ limit: "300kb" }));
+app.use(express.static(__dirname + "/Public"));
+
+// Load the missing dashboard libraries from the original, pinned release.
+const vendor = "https://cdn.jsdelivr.net/gh/Tinsae-code/BudgetBuddy@087fc9bc3f41b82c987cfc2617665ce69c565e70/public/vendor/";
+for (const file of ["chart.umd.min.js", "nouislider.min.js", "nouislider.min.css"]) {
+  app.get("/vendor/" + file, (req, res) => res.redirect(vendor + file));
+}
+
 // Home Page
 app.get("/", (req, res) => {
-  res.sendFile("public/index.html", { root: __dirname });
+  res.sendFile("Public/index.html", { root: __dirname });
 });
 
 
 // Identify User's Browser
-app.use("/api/budget", (req, res, next) => {
+app.use(["/api/budget", "/api/save"], (req, res, next) => {
   res.set("Cache-Control", "private, no-store");
 
   const cookie = req.headers.cookie || "";
@@ -169,15 +178,15 @@ app.get("/api/budget", async (req, res) => {
       message: "Unable to retrieve budget"
     });
   } else if (data) {
-    res.json(data.budget);
+    res.json({ budget: data.budget });
   } else {
-    res.json(sample());
+    res.json({ budget: sample() });
   }
 });
 
 
 // Save Budget
-app.post("/api/budget", async (req, res) => {
+app.post(["/api/budget", "/api/save"], async (req, res) => {
   const budget = req.body;
 
   if (!valid(budget)) {
@@ -200,7 +209,8 @@ app.post("/api/budget", async (req, res) => {
   } else {
     res.json({
       message: "Budget saved successfully",
-      saved: true
+      saved: true,
+      budget
     });
   }
 });
