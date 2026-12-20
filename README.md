@@ -1,7 +1,7 @@
 # BudgetBuddy
 
 
-BudgetBuddy is a website/app designed to help college students compare monthly spending and save money with some category limits. The app includes features that show whether your savings goal fits your timeline. When you first open the website/app, you'll see an example budget; you can delete or edit it to create your own. 
+BudgetBuddy is a app designed to help college students compare monthly spending and save money with some category limits. The app includes features that show whether your savings goal fits your timeline. When you first open the app, you'll see an example budget; you can delete or edit it to create your own. 
 
 
 ## Target browsers
