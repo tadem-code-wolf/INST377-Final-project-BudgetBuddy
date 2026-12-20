@@ -92,7 +92,7 @@ To deploy automatically, link the repo root to the budgetbuddy-inst377 project i
 
 4. FRED timeouts: If FRED times out, you'll see the backup snapshot.
 
-5. Even deposits: The planner assumes you save the exact same amount every month. (Next: test more deadline and rounding edge cases.)
+5. Even deposits: The planner assumes you save the exact same amount every month. 
 
 ##  What's Next
 1. Look into cookie renewal and retention.
