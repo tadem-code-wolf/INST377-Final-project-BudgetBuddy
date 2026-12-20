@@ -1,62 +1,60 @@
 # BudgetBuddy
 
-BudgetBuddy helps college students keep track of what they spend each month. You can set limits for rent, groceries, gas, and other expenses. If you're saving for something like tuition, the Planner shows how much you'll need to put aside each month.
 
-When you first open the app, you'll see an example budget. You can edit it or click **Start fresh** to make your own.
+BudgetBuddy is a app designed to help college students compare monthly spending and save money with some category limits. The app includes features that show whether your savings goal fits your timeline. When you first open the app, you'll see an example budget; you can delete or edit it to create your own. 
+
 
 ## Target browsers
-
-I designed BudgetBuddy for Chrome, Edge, Firefox, and Safari.
+The target browsers are Google Chrome, Microsoft Edge, Firefox, and Safari.
 
 ## Developer manual
 
-### How I built it
+## Starting point and structure
 
-I started with the INST 377 Week 13 sample app and kept the Express server, the `Public` folder, and the Vercel routing. I added three pages for BudgetBuddy — Home, About, and Planner. I used Chart.js for the charts and noUiSlider for the savings slider.
+BudgetBuddy used the INST 377 week 13 sample app as a guideline, where we kept the Express entry point, the public folder and a vercel routine. Then I created pages such as index for home, planner, and about page. 
 
-### How to run it on your computer
+
+## Install and configure
 
 1. Install Node.js 24 with npm and download or clone this repo.
 2. Open a terminal in the folder with `index.js` and run `npm ci`.
-3. You'll need a Supabase project with a `buddy_budgets` table. The app uses `owner` as the primary key (text) and stores the budget in `budget` (JSONB). Make sure your access policies allow the app to load and save budgets.
-4. Create a file called `.env` next to `index.js` and fill in your Supabase details.
+3. Create a `.env` file next to `index.js`. Add your Supabase URL as `SUPABASE_URL` and your publishable key as `SUPABASE_KEY`. If you have a FRED key, add it as `FRED_API_KEY`. Use the same settings on Vercel and keep `.env` off GitHub.
 
-```env
-SUPABASE_URL=your_project_url
-SUPABASE_KEY=your_publishable_key
-```
+## Run the server
 
-If you have a [FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html), add `FRED_API_KEY=your_key` on a new line. Otherwise, the app uses FRED's public CSV files. Keep `.env` off GitHub and use a publishable Supabase key.
+npm start
 
-Run `npm start` and open [localhost:4000](http://localhost:4000). If you change your settings, press Ctrl+C and start the server again.
+Once the server starts, open [localhost:4000](http://localhost:4000) to try out the app.
 
-### How to test it
+## Testing
+To run the automated tests, just type npm test. This spins up a temporary local server without needing any logins or keys. It checks all three pages, compares the same month across different years, and makes sure negative expenses get blocked before saving.
 
-Try these steps with the example budget in a fresh browser profile and a test database.
+For a quick manual check, open a fresh browser window hooked up to a test database and walk through these steps:
 
-1. On **Home**, you should see $1,480 spent and $220 left. Add $25 to groceries and refresh. You should have $195 left.
-2. Raise the gas limit from $120 to $200. The warning should go away and you should have $275 left.
-3. In **Planner**, change the monthly deposit to $0. You should be $800 short of the tuition goal. Save and refresh to check that the change stuck.
-4. Open the app in another browser profile. You should see the original example there and your changes in the first profile.
-5. Open the Network tab in your browser's developer tools. Reload the page and save an edit to check the three requests below.
+1. Test Home: Open the Home page. You'll start with $1,480 spent and $220 left. Add $25 to groceries, refresh the page, and make sure $195 is left.
 
-To run the automated tests, use `node --test budget.test.ts` after setup. The `npm test` shortcut isn't set up yet.
+2. Test Limits: Change the gas limit from $120 to $200. Check that $275 is now left and the warning goes away.
 
-### What happens when you use the app
+3. Test Planner: Go to the Planner page and set the deposit to $0. Make sure it shows an $800 shortfall, then hit save and refresh.
 
-The pages use `fetch()` to talk to the Express server in `index.js`.
+4. Test Separate Profiles: Open a different browser profile. It should load a fresh example while your first window keeps all your changes.
 
-- `GET /api/budget` loads your budget from Supabase. If you haven't saved one yet, you'll see the example.
-- `POST /api/save` checks and saves your whole budget whenever you add, edit, or delete an expense.
-- `GET /api/prices` compares grocery, rent, and gas prices with the same month last year. The server keeps the results for an hour. If FRED is unavailable, it uses the backup in `index.json`. You'll see “FRED snapshot” on the page and `snapshot: true` in the response.
+5. Check the Network Tab: Open DevTools and make sure GET /api/budget, POST /api/save, and GET /api/prices all return good JSON. Check the snapshot flag before assuming live FRED data is working.
 
-If a save fails, check the response code. A 400 means the budget didn't pass validation, a 413 means the request was too large, and a 500 can mean Supabase couldn't load or save the budget.
+## How the Server Works
+Everything runs through the Express server using standard fetch calls. It serves the Home page (/ or /index.html), About (/about.html), and Planner (/planner.html), plus any static files in the public folder.
 
-### What a saved budget looks like
+- GET /api/budget — Pulls your saved budget from Supabase. If you don't have one yet, it just shows an example without saving it.
 
-The app stores money in cents, so the $25 grocery trip below shows up as `2500`. The category numbers are 0 for rent, 1 for groceries, 2 for gas, and 3 for other. If you don't have a savings goal, `goal` is `null`.
+- POST /api/save — Takes your whole updated budget as JSON, checks it, saves it, and sends it back. Editing or deleting an expense just sends the updated budget here (there are no separate PATCH or DELETE routes).
 
-```json
+- GET /api/prices — Grabs yearly price changes from FRED for groceries, rent, and gas (with dates and rates). If it has to use the backup data, it adds snapshot: true.
+
+If something goes wrong, the server returns 400 for bad data, 413 if the JSON is too big, and 503 if storage fails.
+
+## Sample Save Data (in cents)
+All dollar amounts are stored as whole cents. Categories are 0 for rent, 1 for groceries, 2 for gas, and 3 for other. The goal can be null.
+
 {
   "name": "Budget",
   "months": {
@@ -69,18 +67,33 @@ The app stores money in cents, so the $25 grocery trip below shows up as `2500`.
   },
   "goal": {"name": "Tuition", "total": 200000, "saved": 120000, "plan": 20000, "end": "2027-04"}
 }
-```
 
-### How to put it on Vercel
+Copy path
+The planner counts monthly deposits starting next month up to the deadline and rounds up to the nearest cent. Switching the spending month won't change the start of your savings forecast.
 
-Connect the GitHub repo to Vercel and use the project root. Keep `vercel.json` in place and add the same environment variables you used locally. After you deploy, open the live site and try the steps above.
+## Storage and Price Data
+Your browser gets a cookie called `budget`. The app uses it to find your saved budget in the `buddy_budgets` table in Supabase.
 
-### Things to keep in mind
+For groceries, rent, and gas, the app compares this year's prices with the same month last year. It keeps the results for an hour. If you don't have a FRED API key, it uses FRED's public CSV files. If FRED is down, it uses the backup prices in `index.json`.
 
-- The app uses a cookie called `budget` to find your saved budget. It lasts a year. If you clear it or switch browsers, the app won't recognize your old budget.
-- If you edit your budget in two tabs, saving in one can overwrite changes from the other.
-- The Planner assumes you'll save the same amount each month, starting next month and ending in your deadline month. Changing the month on Home doesn't change that schedule.
+## GitHub and Vercel Setup
+To put the app online, connect this GitHub repo to Vercel. Use the main project folder, keep `vercel.json` where it is, and add the same settings you used locally. Once it's live, try loading a budget, saving a change, and checking the price trends.
 
-### What I'd like to add
+## Known Limits
+1. Browser-tied cookies: The cookie lasts 90 days and only works in that browser—if it's cleared, the data is gone. 
 
-I'd like to make it easier to recover a budget, warn you when another tab has newer changes, and make the example budget easier to spot. I'd also like to test more savings deadlines and rounding cases, check the FRED API key setup, and keep the backup prices up to date.
+2. Multiple tabs: Having two tabs open can let an older tab overwrite a newer save. 
+
+3. Editable example: The sample budget can be edited until you click Start fresh. 
+
+4. FRED timeouts: If FRED times out, you'll see the backup snapshot.
+
+5. Even deposits: The planner assumes you save the exact same amount every month. 
+
+##  What's Next
+1. Look into cookie renewal and retention.
+2. Add conflict detection before saving.
+3. Make it clearer when you're editing the example.
+4. Test the API-key endpoint and keep the backup updated.
+5. Test more deadline and rounding edge cases.
+
