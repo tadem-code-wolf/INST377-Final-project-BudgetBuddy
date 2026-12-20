@@ -20,15 +20,14 @@ BudgetBuddy used the INST 377 week 13 sample app as a guideline, where we kept t
    
   2. Run npm ci. The lockfile installs Express, body-parser, dotenv and the Supabase JavaScript client. The two browser libraries are included in public/vendor.
    
-  3. For a fresh Supabase project, run docs/schema.sql once in the SQL editor. The deployed instance already has this schema. Leave row-level security enabled.
-Copy .env.example to .env beside index.js. Supply your project's URL, its publishable key and, if available, your FRED API key. Keep this file out of version control. Do not use a Supabase service-role key.
+  3.  Supply your project's URL to vercel, its publishable key and, if available, your FRED API key. Keep this file out of version control. Do not use a Supabase service-role key.
 
 
 ## Run the server
 
 npm start
 
-Open http://localhost:4000. Run the site through Express so that the relative API URLs resolve. To use a different port, set PORT in the shell before starting the server. Stop it with Ctrl+C. Restart after changing environment variables.
+Open http://localhost:4000. Run the site through Express so that the relative API URLs resolve. To use a different port, set PORT in the shell before starting the server. 
 
 ## Testing
 To run the automated tests, just type npm test. This spins up a temporary local server without needing any logins or keys. It checks all three pages, compares the same month across different years, and makes sure negative expenses get blocked before saving.
