@@ -52,7 +52,7 @@ Everything runs through the Express server using standard fetch calls. It serves
 
 If something goes wrong, the server returns 400 for bad data, 413 if the JSON is too big, and 503 if storage fails.
 
-## Sample Save Data (in cents)
+## Sample Save Data 
 All dollar amounts are stored as whole cents. Categories are 0 for rent, 1 for groceries, 2 for gas, and 3 for other. The goal can be null.
 
 {
