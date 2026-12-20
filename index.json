@@ -1,0 +1,41 @@
+{
+    "series": [
+      "CUSR0000SAF11",
+      "CUSR0000SEHA",
+      "CUSR0000SETB01"
+    ],
+    "source": "U.S. Bureau of Labor Statistics via FRED",
+    "retrieved": "2026-12-17",
+    "snapshot": {
+      "CUSR0000SAF11": [
+        {
+          "date": "2026-11-01",
+          "value": "324.625"
+        },
+        {
+          "date": "2025-11-01",
+          "value": "315.000"
+        }
+      ],
+      "CUSR0000SEHA": [
+        {
+          "date": "2026-11-01",
+          "value": "452.315"
+        },
+        {
+          "date": "2025-11-01",
+          "value": "439.002"
+        }
+      ],
+      "CUSR0000SETB01": [
+        {
+          "date": "2026-11-01",
+          "value": "347.809"
+        },
+        {
+          "date": "2025-11-01",
+          "value": "284.560"
+        }
+      ]
+    }
+  }
