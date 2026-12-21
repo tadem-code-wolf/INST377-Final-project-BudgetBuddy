@@ -72,7 +72,6 @@ Copy path
 The planner counts monthly deposits starting next month up to the deadline and rounds up to the nearest cent. Switching the spending month won't change the start of your savings forecast.
 
 ## Storage and Price Data
-Your browser gets a cookie called `budget`. The app uses it to find your saved budget in the `buddy_budgets` table in Supabase.
 
 For groceries, rent, and gas, the app compares this year's prices with the same month last year. It keeps the results for an hour. If you don't have a FRED API key, it uses FRED's public CSV files. If FRED is down, it uses the backup prices in `index.json`.
 
